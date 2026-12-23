@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART CAMPUS OS 2030 PRO</title>
+  <style>
+    :root {
+      --navy: #0a101e; --slate: #121d32; --indigo: #223862; --gold: #d4aa38;
+      --gold-bg: #faf4e0; --bg: #f1f4f9; --card: #ffffff; --border: #dce2ec;
+      --ink: #141e32; --muted: #69768a; --green: #10985c; --amber: #d97706;
+      --red: #c6303c; --teal: #0d9488; --purple: #6d28d9; --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ink); }
+    .hidden { display: none !important; }
+
+    /* LOGIN PORTAL */
+    #authPortal {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at center, rgba(212,170,56,0.22), transparent 55%),
+                  linear-gradient(135deg, #0a101e, #16284a);
+    }
+    .auth-card {
+      width: 500px; max-width: 94vw; background: #fff; border-radius: 20px; padding: 30px 36px;
+      border-top: 6px solid var(--gold); box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+    .tab-btn { padding: 10px; border-radius: 6px; border: 1px solid var(--border); cursor: pointer; font-weight: bold; background: #f2f4f8; color: var(--muted); }
+    .tab-btn.active { background: var(--navy); color: var(--gold); border-color: var(--gold); }
+    label { display: block; font-size: 12px; font-weight: bold; margin: 8px 0 4px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+    .btn { padding: 9px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px; color: #fff; background: var(--navy); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-green { background: var(--green); }
+    .btn-red { background: var(--red); }
+    .btn-indigo { background: var(--indigo); }
+    .btn-teal { background: var(--teal); }
+    .btn-purple { background: var(--purple); }
+    .btn-amber { background: var(--amber); }
+
+    /* WORKSPACE */
+    .topbar {
+      background: linear-gradient(90deg, var(--navy), var(--slate));
+      color: #fff; padding: 12px 22px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 2px solid var(--gold);
+    }
+    .ticker {
+      background: var(--gold-bg); border-bottom: 1px solid #e0cc96;
+      padding: 6px 22px; font-size: 12px; font-weight: bold; color: var(--navy);
+      display: flex; justify-content: space-between;
+    }
+    .layout { display: flex; min-height: calc(100vh - 90px); }
+    .sidebar {
+      width: 245px; background: linear-gradient(180deg, var(--slate), var(--navy));
+      padding: 20px 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .nav-btn {
+      width: 100%; text-align: left; padding: 12px; border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12); background: #1e2d4a; color: #f0f4fa;
+      font-weight: bold; font-size: 12px; cursor: pointer;
+    }
+    .nav-btn:hover, .nav-btn.active { background: #2e446c; border-left: 3px solid var(--gold); }
+    .main { flex: 1; padding: 20px 24px; overflow-x: auto; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--indigo); padding: 12px 14px; border-radius: 8px; }
+    .kpi small { color: var(--muted); font-weight: bold; font-size: 10px; }
+    .kpi div { font-size: 22px; font-weight: bold; margin-top: 4px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    th { background: var(--navy); color: #fff; }
+    .rooms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .room-card { background: #fff; border: 2px solid var(--indigo); border-radius: 12px; padding: 16px; cursor: pointer; }
+    .chat-box { height: 340px; overflow-y: auto; border: 1px solid var(--border); padding: 12px; background: #fafbfd; border-radius: 8px; margin-bottom: 10px; }
+    .msg { padding: 8px 12px; border-radius: 8px; margin: 6px 0; max-width: 80%; font-size: 13px; }
+    .msg-user { background: var(--navy); color: #fff; margin-left: auto; }
+    .msg-ai { background: var(--gold-bg); color: var(--ink); border: 1px solid #e0cc96; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. LOGIN & REGISTER -->
+  <div id="authPortal">
+    <div class="auth-card">
+      <div style="text-align:center;color:var(--gold);font-weight:bold;font-size:11px;">✦ SMART CAMPUS 2030 PRO ✦</div>
+      <h2 style="text-align:center;margin:6px 0;font-family:Georgia,serif;">AI-Powered Smart Campus Pro</h2>
+      <div style="text-align:center;color:var(--muted);font-size:12px;">Connected to Render PostgreSQL (smartcampus_db)</div>
+
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="tabIn" onclick="switchTab(true)">Sign In</button>
+        <button class="tab-btn" id="tabReg" onclick="switchTab(false)">Register</button>
+      </div>
+
+      <div id="signInForm">
+        <label>Account ID</label>
+        <input id="lUser" placeholder="alice / bob / admin" />
+        <label>Password</label>
+        <input id="lPass" type="password" placeholder="123456 / admin123" />
+        <button class="btn" style="width:100%;margin-top:14px;padding:12px;" onclick="handleLogin()">Launch Smart Campus 2030 Pro OS</button>
+        <div style="background:var(--gold-bg);padding:10px;border-radius:6px;margin-top:12px;font-size:11px;text-align:center;">
+          <b>Sample:</b> alice / 123456 · bob / 123456 · <b>Admin:</b> admin / admin123
+        </div>
+      </div>
+
+      <div id="regForm" class="hidden">
+        <label>Academic Role</label>
+        <select id="rRole"><option>Student</option><option>Lecturer</option></select>
+        <label>Full Name / ID</label>
+        <input id="rUser" />
+        <label>Gmail Address</label>
+        <input id="rEmail" placeholder="name@gmail.com" />
+        <label>Password</label>
+        <input id="rPass" type="password" />
+        <button class="btn btn-green" style="width:100%;margin-top:14px;padding:12px;" onclick="handleRegister()">Create Permanent Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. WORKSPACE -->
+  <div id="workspace" class="hidden">
+    <div class="topbar">
+      <div><b style="color:var(--gold);">◆</b> <b style="font-family:Georgia,serif;font-size:17px;">SMART CAMPUS 2030 PRO OS</b></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn btn-indigo" onclick="showAlerts()" id="alertBtn">✉ Alerts (0)</button>
+        <span id="roleBadge" style="font-size:12px;border:1px solid var(--gold);padding:6px 10px;border-radius:6px;color:var(--gold);"></span>
+        <button class="btn" style="background:#283856;" onclick="logout()">Sign Out</button>
+      </div>
+    </div>
+    <div class="ticker">
+      <span id="broadcastText">📢 CAMPUS 2030 PRO</span>
+      <span style="color:var(--green);">07:00 AM – 08:00 PM (KL MYT)</span>
+    </div>
+
+    <div class="layout">
+      <div class="sidebar">
+        <button class="nav-btn active" onclick="showView('bookingView', this)">🏛️ Booking & Feedback</button>
+        <button class="nav-btn" onclick="showView('aiView', this)">🤖 AI Recommender & Chat</button>
+        <button class="nav-btn" onclick="showView('twinView', this)">🗺️ 2D Campus Digital Twin</button>
+        <button class="nav-btn hidden" id="adminNavBtn" onclick="showView('adminView', this)">⚡ Admin Approval Console</button>
+      </div>
+
+      <div class="main">
+        <!-- BOOKING VIEW -->
+        <div id="bookingView">
+          <div class="kpi-grid">
+            <div class="kpi" style="border-left-color:var(--indigo);"><small>MY BOOKINGS</small><div id="kMy">0</div></div>
+            <div class="kpi" style="border-left-color:var(--purple);"><small>TRUST SCORE</small><div>100 / 100</div></div>
+            <div class="kpi" style="border-left-color:var(--green);"><small>APPROVED</small><div id="kApp">0</div></div>
+            <div class="kpi" style="border-left-color:var(--teal);"><small>CAMPUS ESG SAVED</small><div>18.5 kW/h</div></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <h3 style="margin-top:0;">Smart Room Reservation</h3>
+              <label>Select Room</label>
+              <select id="bRoom">
+                <option>Lecture Room A</option><option>Lecture Room B</option>
+                <option>Computer Lab</option><option>Discussion Room</option><option>Multipurpose Hall</option>
+              </select>
+              <label>Attendees (Pax)</label>
+              <input id="bPax" type="number" value="20" />
+              <label>Session Purpose</label>
+              <select id="bPurpose">
+                <option>Lecture / Class Session</option>
+                <option>Presentation & FYP Defense</option>
+                <option>Group Study & Discussion</option>
+                <option>Lab & Programming Practical</option>
+                <option>Seminar / VIP Workshop</option>
+              </select>
+              <label>Booking Date</label>
+              <input id="bDate" type="date" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div><label>Start Time</label><input id="bStart" type="time" value="09:00" /></div>
+                <div><label>End Time</label><input id="bEnd" type="time" value="10:00" /></div>
+              </div>
+              <button class="btn" style="width:100%;margin-top:12px;" onclick="submitBooking()">Submit Booking Request</button>
+            </div>
+
+            <div class="panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <h3 style="margin:0;">Campus Booking Records</h3>
+                <button class="btn btn-amber" onclick="openFeedback()">📝 Room Feedback</button>
+              </div>
+              <table style="margin-top:10px;">
+                <thead><tr><th>ID</th><th>By</th><th>Room</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+                <tbody id="userTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI CHAT VIEW -->
+        <div id="aiView" class="hidden">
+          <div class="panel">
+            <h3 style="margin-top:0;">🤖 AI Booking Concierge & Recommender</h3>
+            <div class="chat-box" id="chatBox"></div>
+            <div style="display:flex;gap:8px;">
+              <input id="chatInput" placeholder="例如：推荐电脑室 / 讨论室 / 大礼堂..." onkeydown="if(event.key==='Enter')sendChat()" />
+              <button class="btn" onclick="sendChat()">Send</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2D DIGITAL TWIN -->
+        <div id="twinView" class="hidden">
+          <div class="panel">
+            <h3 style="margin-top:0;">🗺️ 2D Campus Digital Twin (Click a room to reserve)</h3>
+            <div class="rooms-grid" id="roomsGrid"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN CONSOLE -->
+        <div id="adminView" class="hidden">
+          <div class="panel" style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="changeBroadcast()">📢 Live Broadcast</button>
+            <button class="btn btn-indigo" onclick="exportCSV()">📥 Export CSV</button>
+            <button class="btn btn-green" onclick="window.print()">🖨️ Print A4 Report</button>
+          </div>
+          <div class="panel">
+            <h3 style="margin-top:0;">All Bookings — Admin Approval Console</h3>
+            <table>
+              <thead><tr><th>ID</th><th>Applicant</th><th>Role</th><th>Room</th><th>Date</th><th>Time</th><th>Pax</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="adminTable"></tbody>
+            </table>
+          </div>
+          <div class="panel">
+            <h3 style="margin-top:0;">📋 Feedback & Repair Records</h3>
+            <table>
+              <thead><tr><th>ID</th><th>Room</th><th>Reporter</th><th>Issue</th><th>Urgency</th><th>Status</th><th>Fix Note</th><th>Action</th></tr></thead>
+              <tbody id="ticketTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEEDBACK MODAL -->
+  <div id="fbModal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;">
+    <div class="panel" style="width:460px;max-width:94vw;">
+      <h3 style="margin-top:0;">📝 Submit Room Feedback / Fault</h3>
+      <label>Room</label>
+      <select id="fbRoom">
+        <option>Lecture Room A</option><option>Lecture Room B</option>
+        <option>Computer Lab</option><option>Discussion Room</option><option>Multipurpose Hall</option>
+      </select>
+      <label>Issue Type</label>
+      <select id="fbIssue">
+        <option>Suggestion / Improvement Idea</option>
+        <option>Aircon Not Cooling / Leakage</option>
+        <option>Projector / Smart Board Fault</option>
+        <option>Fingerprint Door Lock Issue</option>
+        <option>Power Socket / Lighting / Wi-Fi Fault</option>
+      </select>
+      <label>Urgency</label>
+      <select id="fbUrg"><option>Normal</option><option>High</option><option>Urgent</option></select>
+      <label>Details</label>
+      <textarea id="fbDetail" rows="3"></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+        <button class="btn" style="background:#64748b;" onclick="fbModal.classList.add('hidden')">Cancel</button>
+        <button class="btn btn-green" onclick="submitFeedback()">Send to Admin</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const ROOMS = [
+    { name: 'Lecture Room A', cap: 30, kw: 3.2, eq: 'Fingerprint Door Lock, 4K Laser Projector, Smart Board' },
+    { name: 'Lecture Room B', cap: 40, kw: 3.8, eq: 'Fingerprint Door Lock, 4K Laser Projector, Inverter Aircon' },
+    { name: 'Computer Lab', cap: 40, kw: 6.5, eq: '40 Workstations, 10Gbps LAN, Dual Projector' },
+    { name: 'Discussion Room', cap: 10, kw: 1.8, eq: '75" 4K Smart TV, Glass Board, Climate Control' },
+    { name: 'Multipurpose Hall', cap: 100, kw: 12.0, eq: 'Fingerprint VIP Gate, Line-Array Audio, Stage' }
+  ];
+  let user = null, emails = [], allTickets = [];
+  bDate.value = new Date().toISOString().split('T')[0];
+
+  function switchTab(isIn) {
+    tabIn.classList.toggle('active', isIn);
+    tabReg.classList.toggle('active', !isIn);
+    signInForm.classList.toggle('hidden', !isIn);
+    regForm.classList.toggle('hidden', isIn);
+  }
+  async function handleRegister() {
+    const res = await fetch('/api/register', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ role: rRole.value, username: rUser.value, email: rEmail.value, password: rPass.value })
+    });
+    const d = await res.json();
+    if (!d.ok) return alert(d.error);
+    alert('✅ Account created! Please Sign In.');
+    lUser.value = rUser.value; switchTab(true);
+  }
+  async function handleLogin() {
+    const res = await fetch('/api/login', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ username: lUser.value, password: lPass.value })
+    });
+    const d = await res.json();
+    if (!d.ok) return alert(d.error);
+    user = d.user;
+    roleBadge.textContent = `[${user.role.toUpperCase()}] ${user.username}`;
+    adminNavBtn.classList.toggle('hidden', user.role !== 'Admin');
+    authPortal.classList.add('hidden');
+    workspace.classList.remove('hidden');
+    renderRooms();
+    await refreshAll();
+    if (user.role === 'Admin') showView('adminView', adminNavBtn);
+  }
+  function logout() { location.reload(); }
+  function showView(id, btn) {
+    ['bookingView','aiView','twinView','adminView'].forEach(v => document.getElementById(v).classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    if (id === 'aiView') loadChats();
+  }
+  function renderRooms() {
+    roomsGrid.innerHTML = ROOMS.map(r => `
+      <div class="room-card" onclick="bRoom.value='${r.name}';showView('bookingView', document.querySelector('.nav-btn'));">
+        <h4 style="margin:0 0 6px;">${r.name}</h4>
+        <div style="font-size:12px;color:var(--green);font-weight:bold;">Cap: ${r.cap} Pax | ${r.kw} kW/h</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:6px;">${r.eq}</div>
+      </div>`).join('');
+  }
+  async function refreshAll() {
+    const st = await (await fetch('/api/state')).json();
+    broadcastText.textContent = st.broadcast;
+    emails = st.emails || [];
+    alertBtn.textContent = `✉ Alerts (${emails.length})`;
+
+    const rows = await (await fetch('/api/bookings')).json();
+    const my = rows.filter(b => b.applicant.toLowerCase() === user.username.toLowerCase());
+    kMy.textContent = my.length;
+    kApp.textContent = my.filter(b => b.status === 'Approved').length;
+
+    userTable.innerHTML = rows.map(b => `<tr><td>#${b.id}</td><td>${b.applicant}</td><td>${b.room}</td><td>${b.booking_date}</td><td>${b.start_time}-${b.end_time}</td><td><b>${b.status}</b></td></tr>`).join('');
+    adminTable.innerHTML = rows.map(b => `
+      <tr>
+        <td>#${b.id}</td><td>${b.applicant}</td><td>${b.role}</td><td>${b.room}</td>
+        <td>${b.booking_date}</td><td>${b.start_time}-${b.end_time}</td><td>${b.pax}</td><td><b>${b.status}</b></td>
+        <td>
+          <button class="btn btn-green" onclick="decide(${b.id},'Approved')">✓</button>
+          <button class="btn btn-red" onclick="decide(${b.id},'Rejected')">✗</button>
+          <button class="btn" style="background:#64748b;" onclick="delBooking(${b.id})">🗑</button>
+        </td>
+      </tr>`).join('');
+
+    allTickets = await (await fetch('/api/tickets')).json();
+    ticketTable.innerHTML = allTickets.map(t => `
+      <tr>
+        <td>${t.id}</td><td>${t.room}</td><td>${t.reporter}</td><td>${t.issue_type} — ${t.details}</td>
+        <td>${t.urgency}</td><td><b>${t.status}</b></td><td>${t.admin_fix_note || '—'}</td>
+        <td><button class="btn btn-green" onclick="fixTicket('${t.id}')">Mark Fixed</button></td>
+      </tr>`).join('');
+  }
+  async function submitBooking() {
+    const res = await fetch('/api/bookings', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        applicant: user.username, role: user.role, room: bRoom.value, booking_date: bDate.value,
+        start_time: bStart.value, end_time: bEnd.value, pax: bPax.value, purpose: bPurpose.value, email: user.email
+      })
+    });
+    const d = await res.json();
+    if (!d.ok) return alert(d.error);
+    alert('✅ Booking submitted! Pending Admin approval.');
+    refreshAll();
+  }
+  async function decide(id, status) {
+    await fetch('/api/bookings/' + id, { method: 'PATCH', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ status }) });
+    refreshAll();
+  }
+  async function delBooking(id) {
+    if (!confirm('Delete booking #' + id + '?')) return;
+    await fetch('/api/bookings/' + id, { method: 'DELETE' });
+    refreshAll();
+  }
+  function openFeedback() { fbModal.classList.remove('hidden'); }
+  async function submitFeedback() {
+    await fetch('/api/tickets', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ room: fbRoom.value, reporter: user.username, issue_type: fbIssue.value, urgency: fbUrg.value, details: fbDetail.value })
+    });
+    fbModal.classList.add('hidden'); fbDetail.value = '';
+    alert('✅ Feedback sent to Admin!'); refreshAll();
+  }
+  async function fixTicket(id) {
+    const note = prompt('Admin fix note:');
+    if (note === null) return;
+    await fetch('/api/tickets/' + id, {
+      method: 'PATCH', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ status: 'Resolved / Fixed', admin_fix_note: note })
+    });
+    refreshAll();
+  }
+  async function loadChats() {
+    const rows = await (await fetch('/api/chats')).json();
+    chatBox.innerHTML = rows.map(c => `<div class="msg ${c.is_user ? 'msg-user' : 'msg-ai'}"><b>${c.sender}:</b> ${c.message}</div>`).join('');
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+  async function sendChat() {
+    const msg = chatInput.value.trim(); if (!msg) return;
+    chatInput.value = '';
+    await fetch('/api/chats', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ username: user.username, role: user.role, message: msg })
+    });
+    loadChats();
+  }
+  async function changeBroadcast() {
+    const msg = prompt('New broadcast message:', broadcastText.textContent);
+    if (!msg) return;
+    await fetch('/api/broadcast', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ message: msg }) });
+    refreshAll();
+  }
+  function showAlerts() {
+    alert(emails.length ? emails.map(e => `[${e.sent_at}] ${e.to_email}: ${e.subject}`).join('\n') : 'No alerts yet.');
+  }
+  function exportCSV() {
+    const csv = 'ID,Room,Reporter,Issue,Urgency,Status,FixNote\n' +
+      allTickets.map(t => `"${t.id}","${t.room}","${t.reporter}","${t.issue_type} ${t.details}","${t.urgency}","${t.status}","${t.admin_fix_note}"`).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'SmartCampus_FixReport.csv';
+    a.click();
+  }
+</script>
+</body>
+</html>
